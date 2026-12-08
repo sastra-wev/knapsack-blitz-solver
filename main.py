@@ -65,7 +65,16 @@ def solve_meet_in_middle(items, capacity):
 
 
 def solve_dp_capacity(items, capacity):
-    """dp[w] = best value with total weight at most w."""
+    """dp[w] = best value with total weight at most w.
+
+    The scan runs over the whole row for every item: under the
+    at-most semantics a cell's value propagates to every heavier cell,
+    so stopping the scan at the weight reached so far would leave the
+    heavier cells stale and understate later transitions. (Whole-row
+    slice comprehensions were also tried for this update and measured
+    slower than the plain loop — a max() call and two fresh lists per
+    item outweigh the loop they replace.)
+    """
     dp = [0] * (capacity + 1)
     for wi, vi in items:
         for w in range(capacity, wi - 1, -1):
@@ -78,15 +87,18 @@ def solve_dp_capacity(items, capacity):
 def solve_dp_value(items, total_value, capacity):
     """dp[v] = least weight achieving exactly value v (a huge sentinel
     when v is not achievable); the answer is the largest v whose least
-    weight fits."""
+    weight fits. As in the capacity DP, each item's scan stops at the
+    total value reached so far."""
     unreachable = 1 << 62
     dp = [unreachable] * (total_value + 1)
     dp[0] = 0
+    reached = 0
     for wi, vi in items:
-        for v in range(total_value - vi, -1, -1):
+        for v in range(reached, -1, -1):
             cand = dp[v] + wi
             if cand < dp[v + vi]:
                 dp[v + vi] = cand
+        reached += vi
     for v in range(total_value, -1, -1):
         if dp[v] <= capacity:
             return v

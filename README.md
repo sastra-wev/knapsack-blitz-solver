@@ -24,13 +24,15 @@ fast under a bound that case meets:
 | `n × total value` is the smaller product | DP over values (least weight per value) |
 
 Items heavier than the capacity and items worth 0 are discarded first;
-they can never change the answer. Duplicate items are counted and
-folded into binary-split bundles (1, 2, 4, … copies) before the DP
-methods run, which collapses the many-duplicate cases — thousands of
-items sharing a few distinct weights — to a few hundred bundles. The
-DP inner loops run as whole-slice comprehensions so the per-cell work
-happens at C speed, and meet in the middle prunes each half's subsets
-to the weight/value frontier before combining them with binary search.
+they can never change the answer. The value DP's scan stops at the
+total value reached so far — its cells are exact (least weight for
+exactly that value, or unreachable), so nothing above the frontier can
+be read profitably yet — while the capacity DP sweeps its whole row,
+since its at-most cells propagate to every heavier cell. The scans are
+plain loops, which benchmarked faster than whole-row slice
+comprehensions for this update. Meet in the middle prunes each half's
+subsets to the weight/value frontier before combining them with binary
+search.
 
 ## Run it
 
